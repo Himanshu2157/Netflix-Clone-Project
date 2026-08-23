@@ -1,18 +1,32 @@
-import React, { useEffect, useRef } from 'react'
+import React, { useEffect, useRef , useState} from 'react'
 import './TitleCards.css'
 import cards_data from '../../assets/Cards_data'
 
 
 const TitleCards = ({title, category}) => {
 
+  const [apiData,setApiData] = useState([]);
   const cardsRef = useRef();
-  
-  const handleWheel = (event)=>{
-    event.preventDefault();
-    cardsRef.current.scrollLeft += event.deltaY;
+
+  const options = {
+  method: 'GET',
+  headers: {
+    accept: 'application/json',
+    Authorization: 'Bearer eyJhbGciOiJIUzI1NiJ9.eyJhdWQiOiJhNGUyYWI5YjYxMmU0MTA1YzdlYWZhODU4ZjNhNzdlZCIsIm5iZiI6MTc4NzQ4MTc1Ni43MTcsInN1YiI6IjZhOGFjZTljMDc5MWI2ZTczMzNlYTFjZCIsInNjb3BlcyI6WyJhcGlfcmVhZCJdLCJ2ZXJzaW9uIjoxfQ.KhcY4ykELAuEhZgvMjxFJaEJeLDNP3gZjcohq2Depfk'
   }
-  
-  useEffect(()=>{
+};
+
+
+const handleWheel = (event)=>{
+  event.preventDefault();
+  cardsRef.current.scrollLeft += event.deltaY;
+}
+
+useEffect(()=>{
+    fetch(`https://api.themoviedb.org/3/movie/${category?category:"now_playing"}?language=en-US&page=1`, options)
+      .then(res => res.json())
+      .then(res => setApiData(res.results))
+      .catch(err => console.error(err));
     cardsRef.current.addEventListener('wheel', handleWheel);
   },[])
 
@@ -20,10 +34,10 @@ const TitleCards = ({title, category}) => {
     <div className='title-cards'>
       <h2>{title?title:"Popular on Netflix"}</h2>
       <div className="card-list" ref={cardsRef}>
-        {cards_data.map((card,index)=>{
+        {apiData.map((card,index)=>{
           return <div className="card" key={index}>
-            <img src={card.image} alt="" />
-            <p>{card.name}</p>
+            <img src={`https://image.tmdb.org/t/p/w500`+card.backdrop_path} alt="" />
+            <p>{card.original_title}</p>
           </div>
         })}
       </div>
